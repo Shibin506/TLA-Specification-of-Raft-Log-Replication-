@@ -16,7 +16,7 @@ EXPECT=(
   "live3:pass"
   "live5:pass"
   "raft3_buggy:Invariant StateMachineSafety is violated"
-  "live3_naive:Temporal properties were violated"
+  "live3_naive:Temporal property EventuallyLeader was violated"
 )
 
 want=("$@")

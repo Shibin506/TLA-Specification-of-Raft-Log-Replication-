@@ -76,10 +76,10 @@ Run with TLC 1.8.0 on 4 cores.
 | `raft3` | 3 | 3 terms, 2 entries, 2 values | all safety properties | ✅ no violation: 1,577,664 distinct states, depth 25, 33 s |
 | `raft3_buggy` | 3 | 4 terms, 1 entry | StateMachineSafety, broken commit rule | ❌ violated as expected: 22-step trace (below), found in 7 s |
 | `raft5` | 5 | 2 terms, 1 entry, 1 value | all safety properties | ✅ no violation: 367,262 distinct states, depth 26, 78 s |
-| `raft3_refinement` | 3 | 3 terms, 2 entries, 2 values | Raft refines KVStore | running; numbers added when it finishes |
-| `live3` | 3 | 3 terms, 1 entry | EventuallyLeader, LeaderRecovery | running; numbers added when it finishes |
+| `raft3_refinement` | 3 | 3 terms, 2 entries, 2 values | Raft refines KVStore | ✅ refinement holds: 9,462,451 distinct states (no symmetry), 15 min |
+| `live3` | 3 | 3 terms, 1 entry | EventuallyLeader, LeaderRecovery | ✅ both hold: 150,352 distinct states, 11 s |
 | `live5` | 5 | 2 terms, 1 entry | EventuallyLeader, LeaderRecovery | running; numbers added when it finishes |
-| `live3_naive` | 3 | 2 terms | EventuallyLeader without the timeout assumption | running; numbers added when it finishes |
+| `live3_naive` | 3 | 2 terms | EventuallyLeader without the timeout assumption | ❌ violated as expected: split votes until the terms run out (below), 1 s |
 
 "Bounds" are the model's limits: `MaxTerm`, `MaxLogLen` and the set of client values. A
 model check covers every reachable state within those limits, not every possible run of a
@@ -378,9 +378,24 @@ anyone else times out. `LiveSpec` states that as explicit assumptions:
 `live3` and `live5` check both properties under these assumptions.
 
 **Dropping the assumptions breaks liveness.** `NaiveLiveSpec` keeps the fairness but lets
-any server time out at any moment. `live3_naive` checks it, and TLC reports a behavior in
-which every election splits the vote until the term budget runs out and no leader is ever
-elected. In other words, the randomized-timeout assumption is doing real work.
+any server time out at any moment. `live3_naive` checks it, and TLC reports this behavior:
+
+| # | step | s1 | s2 | s3 |
+|--:|---|---|---|---|
+| 1 | `Init` | F t0 | F t0 | F t0 |
+| 2 | `Timeout(s3)` | F t0 | F t0 | C t1 |
+| 3 | `Timeout(s3)` | F t0 | F t0 | C t2 |
+| 4 | `Timeout(s1)` | C t1 | F t0 | C t2 |
+| 5 | `RequestVote(s1, s2)` | C t1 | F t1 (voted s1) | C t2 |
+| 6 | `Timeout(s2)` | C t1 | C t2 | C t2 |
+| 7 | `Timeout(s1)` | C t2 | C t2 | C t2 |
+| … | nothing more can happen | C t2 | C t2 | C t2 |
+
+Every server ends up a candidate in the last term, each having voted for itself, so nobody
+can collect a second vote and no leader is ever elected. Each step is allowed by the
+fairness conditions: whenever someone was about to win, another timer fired first. That is
+exactly the scenario randomized timeouts make unlikely, and it shows the timeout assumption
+in `LiveSpec` is doing real work.
 
 ## What the model leaves out
 
