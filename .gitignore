@@ -1,0 +1,5 @@
+tools/
+out/
+states/
+*.json
+models/*TTrace*
