@@ -78,8 +78,12 @@ Run with TLC 1.8.0 on 4 cores.
 | `raft5` | 5 | 2 terms, 1 entry, 1 value | all safety properties | ✅ no violation: 367,262 distinct states, depth 26, 78 s |
 | `raft3_refinement` | 3 | 3 terms, 2 entries, 2 values | Raft refines KVStore | ✅ refinement holds: 9,462,451 distinct states (no symmetry), 15 min |
 | `live3` | 3 | 3 terms, 1 entry | EventuallyLeader, LeaderRecovery | ✅ both hold: 150,352 distinct states, 11 s |
-| `live5` | 5 | 2 terms, 1 entry | EventuallyLeader, LeaderRecovery | running; numbers added when it finishes |
+| `live5` | 5 | 2 terms, elections only | EventuallyLeader, LeaderRecovery | ✅ both hold: 115,396 distinct states, 48 s |
 | `live3_naive` | 3 | 2 terms | EventuallyLeader without the timeout assumption | ❌ violated as expected: split votes until the terms run out (below), 1 s |
+
+`live5` checks elections only (no client entries). Logs affect liveness only through the
+vote rule, which `live3` covers, and with entries the 5-server state space grows past 10
+million states before the liveness check even starts.
 
 "Bounds" are the model's limits: `MaxTerm`, `MaxLogLen` and the set of client values. A
 model check covers every reachable state within those limits, not every possible run of a
