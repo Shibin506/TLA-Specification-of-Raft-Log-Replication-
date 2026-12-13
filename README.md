@@ -75,7 +75,7 @@ Run with TLC 1.8.0 on 4 cores.
 |---|---|---|---|---|
 | `raft3` | 3 | 3 terms, 2 entries, 2 values | all safety properties | ✅ no violation: 1,577,664 distinct states, depth 25, 33 s |
 | `raft3_buggy` | 3 | 4 terms, 1 entry | StateMachineSafety, broken commit rule | ❌ violated as expected: 22-step trace (below), found in 7 s |
-| `raft5` | 5 | 2 terms, 2 entries, 2 values | all safety properties | running; numbers added when it finishes |
+| `raft5` | 5 | 2 terms, 1 entry, 1 value | all safety properties | ✅ no violation: 367,262 distinct states, depth 26, 78 s |
 | `raft3_refinement` | 3 | 3 terms, 2 entries, 2 values | Raft refines KVStore | running; numbers added when it finishes |
 | `live3` | 3 | 3 terms, 1 entry | EventuallyLeader, LeaderRecovery | running; numbers added when it finishes |
 | `live5` | 5 | 2 terms, 1 entry | EventuallyLeader, LeaderRecovery | running; numbers added when it finishes |
